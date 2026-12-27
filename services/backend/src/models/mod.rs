@@ -5,6 +5,7 @@ mod instruments;
 mod locations;
 mod people;
 mod semesters;
+mod users;
 
 pub use concerts::*;
 pub use documents::*;
@@ -13,3 +14,4 @@ pub use instruments::*;
 pub use locations::*;
 pub use people::*;
 pub use semesters::*;
+pub use users::*;

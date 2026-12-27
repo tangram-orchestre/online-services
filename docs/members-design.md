@@ -402,8 +402,8 @@ Nothing is forced on members before milestone 12, and Bureau doesn't open a seme
 | 1 | **Instruments** | `instruments` table, its endpoints, the Bureau page | — |
 | 2 | **Documents** | `documents` table, draft and publish endpoints, the Bureau page with the Markdown editor | — |
 | 3 | **Privacy notice** | The text, its publication at startup, public endpoint, the showcase website page | 2 |
-| 4 | **Users table** | `users` table, created from the request headers on-miss, `/users/me` reading it. No Authentik API yet | — |
-| 5 | **Authentik sync** | Service account blueprint, API client, on-miss and periodic sync, staging group filter. Removes `users` rows of deleted accounts | 4 |
+| 4 | **Users table** | `users` table with the username and email, created and refreshed from the request headers by `/users/me`. The milestones that use the other columns add them. No Authentik API yet | — |
+| 5 | **Authentik sync** | `is_active`, `groups` and `synced_at`, service account blueprint, API client, on-miss and periodic sync, staging group filter. Removes `users` rows of deleted accounts | 4 |
 | 6 | **Authentik webhook** | Notification rule blueprint, `/hooks/authentik` with its secret, the network alias | 5 |
 | 7 | **Profile and onboarding, backend** | `person_instruments`, `people.is_cis_man`, onboarding and profile endpoints | 1, 4 |
 | 8 | **Profile and onboarding, portal** | Onboarding page and profile page, reachable but not mandatory | 3, 7 |

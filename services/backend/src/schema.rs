@@ -218,6 +218,18 @@ diesel::table! {
     }
 }
 
+diesel::table! {
+    users (id) {
+        id -> Int4,
+        authentik_id -> Int4,
+        #[max_length = 150]
+        username -> Varchar,
+        #[max_length = 254]
+        email -> Varchar,
+        created_at -> Timestamptz,
+    }
+}
+
 diesel::joinable!(concert_pieces -> concerts (concert_id));
 diesel::joinable!(concert_pieces -> pieces (piece_id));
 diesel::joinable!(concerts -> images (image_id));
@@ -246,4 +258,5 @@ diesel::allow_tables_to_appear_in_same_query!(
     rooms,
     semesters,
     settings,
+    users,
 );

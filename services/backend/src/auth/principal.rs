@@ -13,7 +13,7 @@ pub enum Role {
 /// The `InnerPrincipal` struct represents the authenticated user and their associated information.
 #[derive(Clone)]
 pub struct InnerPrincipal {
-    pub user: super::User,
+    pub user: super::AuthentikUser,
 }
 
 impl std::fmt::Debug for InnerPrincipal {
@@ -72,12 +72,15 @@ pub(super) fn extract_principal_from_headers(headers: &HeaderMap) -> Option<Prin
     let get_header =
         |key: &str| -> Option<String> { Some(headers.get(key)?.to_str().ok()?.to_string()) };
 
-    let user = super::User {
+    let user = super::AuthentikUser {
         id: get_header("X-App-UserId")?.parse().ok()?,
         username: get_header("X-App-User")?,
         email: get_header("X-App-Email")?,
         groups: get_header("X-App-Groups")?
             .split(',')
+            // Splitting an empty header, sent for a user without groups, gives
+            // an empty string.
+            .filter(|s| !s.is_empty())
             .map(|s| s.to_string())
             .collect(),
     };

@@ -1,5 +1,4 @@
 use poem::{Endpoint, IntoResponse, Request, Response, Result, http::StatusCode};
-use poem_openapi::Object;
 
 pub mod policies;
 mod principal;
@@ -8,9 +7,10 @@ pub use principal::{Principal, Role};
 
 use crate::auth::principal::extract_principal_from_headers;
 
-#[derive(Debug, Clone, Object)]
-pub struct User {
-    pub id: u32,
+/// The account making a request, as sent by Authentik.
+#[derive(Debug, Clone)]
+pub struct AuthentikUser {
+    pub id: i32,
     pub username: String,
     pub email: String,
     pub groups: Vec<String>,
