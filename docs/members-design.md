@@ -81,7 +81,7 @@ The migration creates a starting list, which Bureau then manages in the portal.
 
 ### `person_instruments` (new)
 
-`person_id` (FK, cascade), `instrument_id` (FK, restrict), PK on both. These are the instruments a person usually plays, used to pre-fill each semester registration.
+`person_id` (FK, cascade), `instrument_id` (FK, restrict), PK on both, and `is_main` bool. These are the instruments a person usually plays, used to pre-fill each semester registration. Exactly one is the main one.
 
 ### `documents` (new)
 
@@ -149,7 +149,15 @@ Unique on (`semester_id`, `person_id`). Returning members and newcomer applicati
 
 ### `semester_registration_instruments` (new)
 
-`registration_id` (FK, cascade), `instrument_id` (FK, restrict), PK on both. This is what the person plays that semester, pre-filled from `person_instruments`. Attendance and emails per section will use it.
+`registration_id` (FK, cascade), `instrument_id` (FK, restrict), PK on both, and `is_main` bool. This is what the person plays that semester, pre-filled from `person_instruments`. Attendance and emails per section will use it.
+
+Someone may play several instruments in a semester, such as a flute player who takes the piccolo on some pieces. A registration has exactly one main instrument, and any number of others:
+
+- The main instrument gives the person's section, so everyone is counted once in headcounts and parity figures.
+- The others are shown next to it ("Flûte, aussi Piccolo"), and filtering by instrument finds them too, so Bureau sees who can cover a part.
+- A partial unique index allows one main instrument at most, and the endpoints require one.
+
+Which piece each instrument is played on isn't recorded for now, see [Later](#later).
 
 ### Gender
 
@@ -167,7 +175,7 @@ We ask for gender for two purposes, both stated next to the question: following 
 
 Parity figures count cis men, others and unknown (never answered):
 
-- per semester, for the whole orchestra and per section, on accepted registrations. Someone playing in two sections counts in both, but once in the total.
+- per semester, for the whole orchestra and per section, on accepted registrations. The section is the one of the main instrument.
 - per semester, for conductors, from the conductor credits of the semester's pieces.
 
 **Legal basis, from our own reading and not legal advice:** aiming for parity is allowed. Article [225-3 4° of the Code pénal](https://www.legifrance.gouv.fr/codes/article_lc/LEGIARTI000043895868) exempts distinctions based on sex in access to goods and services when justified by promoting equality or by freedom of association. Under the RGPD, we treat the answer as sensitive data.
@@ -258,7 +266,7 @@ The onboarding requires:
 
 - first and last name
 - phone
-- at least one instrument
+- a main instrument, and any others they play
 - an answer to the [gender](#gender) question
 
 It asks optionally for:
@@ -273,7 +281,7 @@ Members can then edit their profile and instruments on the profile page. Their e
 ### Semester registration
 
 1. Bureau opens registrations on a semester.
-2. A member registers from the portal: instruments for this semester, answers to the three documents and an optional comment. The form also shows their phone, emergency contact and gender answer to confirm or correct. Those are saved on their profile, with no copy per semester. The status is `pending`.
+2. A member registers from the portal: their main instrument and any others for this semester, answers to the three documents and an optional comment. The form also shows their phone, emergency contact and gender answer to confirm or correct. Those are saved on their profile, with no copy per semester. The status is `pending`.
 3. The backend emails the members of the Bureau group (synced `users.groups`).
 4. Bureau sees the pending count on the registrations page and prepares a decision for each registration: accept, reject or waitlist. Members still see their previous status, so Bureau can balance the sections and change its mind.
 5. Bureau clicks "Send decisions". Each prepared decision becomes the status, and the member is emailed.
@@ -288,7 +296,7 @@ Someone who withdrew can register again while registrations are open. This reuse
 
 Onboarding always creates a new person, so someone already credited as an arranger ends up as two people. Bureau merges person A into person B in one transaction:
 
-- `piece_people`, `person_instruments` and `semester_registrations` of A move to B. Duplicates are merged: when both have a registration for the same semester, A's is dropped and B's kept.
+- `piece_people`, `person_instruments` and `semester_registrations` of A move to B. Duplicates are merged: when both have a registration for the same semester, A's is dropped and B's kept. B's main instrument stays the main one, if B has any.
 - B's gender answer is kept, or A's if B has none.
 - A's account, if any, gets linked to B.
 - A is deleted.
@@ -370,6 +378,7 @@ It is run locally before deploying a change to sign-up, onboarding, registration
 - Rehearsal attendance
 - Bulk emails to members (per semester, section, group)
 - Newcomer application fields (level, motivation)
+- Who plays what on each piece (the piccolo on one piece, the flute on the others)
 
 ## Open points
 
