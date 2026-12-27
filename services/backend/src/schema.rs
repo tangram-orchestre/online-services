@@ -2,6 +2,11 @@
 
 pub mod sql_types {
     #[derive(diesel::query_builder::QueryId, diesel::sql_types::SqlType)]
+    #[diesel(postgres_type(name = "document_kind"))]
+    #[diesel(enum_type)]
+    pub struct DocumentKind;
+
+    #[derive(diesel::query_builder::QueryId, diesel::sql_types::SqlType)]
     #[diesel(postgres_type(name = "instrument_category"))]
     #[diesel(enum_type)]
     pub struct InstrumentCategory;
@@ -13,6 +18,17 @@ pub mod sql_types {
 }
 
 pub mod rust_types {
+    #[derive(Clone, Copy, Debug, Eq, PartialEq, diesel::types::Enum, poem_openapi::Enum)]
+    #[diesel(sql_type = super::sql_types::DocumentKind)]
+    pub enum DocumentKind {
+        #[diesel(rename = "privacy")]
+        Privacy,
+        #[diesel(rename = "charter")]
+        Charter,
+        #[diesel(rename = "photo")]
+        Photo,
+    }
+
     #[derive(Clone, Copy, Debug, Eq, PartialEq, diesel::types::Enum, poem_openapi::Enum)]
     #[diesel(sql_type = super::sql_types::InstrumentCategory)]
     pub enum InstrumentCategory {
@@ -62,6 +78,19 @@ diesel::table! {
         #[max_length = 128]
         name -> Nullable<Varchar>,
         image_id -> Nullable<Uuid>,
+    }
+}
+
+diesel::table! {
+    use diesel::sql_types::*;
+    use super::sql_types::DocumentKind;
+
+    documents (id) {
+        id -> Int4,
+        kind -> DocumentKind,
+        version -> Int4,
+        body -> Text,
+        published_at -> Nullable<Timestamptz>,
     }
 }
 
@@ -206,6 +235,7 @@ diesel::joinable!(settings -> images (default_concert_image_id));
 diesel::allow_tables_to_appear_in_same_query!(
     concert_pieces,
     concerts,
+    documents,
     images,
     instruments,
     location_contacts,

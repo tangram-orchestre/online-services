@@ -147,6 +147,23 @@ BEGIN
         END IF;
     END LOOP;
 
+    -- Documents: a charter already revised once, and the photo document.
+    IF NOT EXISTS (SELECT 1 FROM documents WHERE kind = 'charter') THEN
+        INSERT INTO documents (kind, version, body, published_at) VALUES
+            ('charter', 1,
+             E'Texte d''exemple.\n\n## Répétitions\n\nLa présence aux répétitions est importante.',
+             NOW() - INTERVAL '1 year'),
+            ('charter', 2,
+             E'Texte d''exemple, à remplacer par la **vraie charte**.\n\n## Répétitions\n\n- Prévenir en cas d''absence\n- Arriver à l''heure\n\n## Vivre ensemble\n\nChacun et chacune veille au respect des autres.',
+             NOW() - INTERVAL '3 months');
+    END IF;
+    IF NOT EXISTS (SELECT 1 FROM documents WHERE kind = 'photo') THEN
+        INSERT INTO documents (kind, version, body, published_at) VALUES
+            ('photo', 1,
+             E'Texte d''exemple.\n\n- **Plan large** : une grande partie de l''orchestre est visible.\n- **Plan serré** : une ou quelques personnes sont reconnaissables.',
+             NOW() - INTERVAL '3 months');
+    END IF;
+
     -- People credited on pieces, linked to the seeded pieces of every
     -- semester that have no credits yet.
     IF NOT EXISTS (SELECT 1 FROM people) THEN

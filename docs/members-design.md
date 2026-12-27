@@ -92,8 +92,7 @@ We own the texts, so what a member agreed to can't change behind a link. The cha
 | `id` | serial PK | |
 | `kind` | enum `document_kind`: `privacy`, `charter`, `photo` | |
 | `version` | int | Unique with `kind` |
-| `title` | varchar(128) | |
-| `body` | text | Markdown |
+| `body` | text | Markdown. No title: the kind names the document |
 | `published_at` | timestamptz, nullable | Null means draft |
 
 - **Charter and photo:** Bureau writes a draft in the portal with Nuxt UI's `UEditor`, in Markdown, then publishes it. There is at most one draft per kind.

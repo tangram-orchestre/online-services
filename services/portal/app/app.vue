@@ -47,6 +47,11 @@ const navigation = computed<{ title: string; items: NavItem[] }[]>(() =>
               icon: "i-lucide-guitar",
               path: "/instruments",
             },
+            {
+              label: "Documents",
+              icon: "i-lucide-file-text",
+              path: "/documents",
+            },
           ],
         },
       ]
