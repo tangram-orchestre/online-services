@@ -77,7 +77,7 @@ One row per Authentik account, synced from the Authentik API.
 | `name` | varchar(64), unique | "Violon", "Clarinette"… |
 | `category` | enum `instrument_category`: `strings`, `woodwinds`, `brass`, `percussion`, `other` | The section. `other` covers keyboards, harp, voice… |
 
-Bureau manages the list in the portal, and the dev seed fills it.
+The migration creates a starting list, which Bureau then manages in the portal.
 
 ### `person_instruments` (new)
 

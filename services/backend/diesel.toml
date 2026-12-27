@@ -4,6 +4,15 @@
 [print_schema]
 file = "src/schema.rs"
 custom_type_derives = ["diesel::query_builder::QueryId"]
+# Database enums are also used in the API. Replaces the default derives, which
+# are therefore repeated.
+custom_enum_derives = [
+    "Clone",
+    "Copy",
+    "Eq",
+    "PartialEq",
+    "poem_openapi::Enum",
+]
 
 [migrations_directory]
 dir = "/opt/backend/migrations"

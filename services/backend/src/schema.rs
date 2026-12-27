@@ -2,13 +2,33 @@
 
 pub mod sql_types {
     #[derive(diesel::query_builder::QueryId, diesel::sql_types::SqlType)]
+    #[diesel(postgres_type(name = "instrument_category"))]
+    #[diesel(enum_type)]
+    pub struct InstrumentCategory;
+
+    #[derive(diesel::query_builder::QueryId, diesel::sql_types::SqlType)]
     #[diesel(postgres_type(name = "piece_role"))]
     #[diesel(enum_type)]
     pub struct PieceRole;
 }
 
 pub mod rust_types {
-    #[derive(Clone, Copy, Debug, Eq, PartialEq, diesel::types::Enum)]
+    #[derive(Clone, Copy, Debug, Eq, PartialEq, diesel::types::Enum, poem_openapi::Enum)]
+    #[diesel(sql_type = super::sql_types::InstrumentCategory)]
+    pub enum InstrumentCategory {
+        #[diesel(rename = "strings")]
+        Strings,
+        #[diesel(rename = "woodwinds")]
+        Woodwinds,
+        #[diesel(rename = "brass")]
+        Brass,
+        #[diesel(rename = "percussion")]
+        Percussion,
+        #[diesel(rename = "other")]
+        Other,
+    }
+
+    #[derive(Clone, Copy, Debug, Eq, PartialEq, diesel::types::Enum, poem_openapi::Enum)]
     #[diesel(sql_type = super::sql_types::PieceRole)]
     pub enum PieceRole {
         #[diesel(rename = "arranger")]
@@ -54,6 +74,18 @@ diesel::table! {
         height -> Int4,
         data -> Bytea,
         created_at -> Timestamptz,
+    }
+}
+
+diesel::table! {
+    use diesel::sql_types::*;
+    use super::sql_types::InstrumentCategory;
+
+    instruments (id) {
+        id -> Int4,
+        #[max_length = 64]
+        name -> Varchar,
+        category -> InstrumentCategory,
     }
 }
 
@@ -175,6 +207,7 @@ diesel::allow_tables_to_appear_in_same_query!(
     concert_pieces,
     concerts,
     images,
+    instruments,
     location_contacts,
     locations,
     people,

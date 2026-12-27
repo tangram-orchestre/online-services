@@ -2,6 +2,7 @@ use poem_openapi::{OpenApi, Tags};
 
 mod concerts;
 mod images;
+mod instruments;
 mod locations;
 mod misc;
 mod people;
@@ -19,6 +20,7 @@ pub(super) fn api() -> impl OpenApi {
         locations::Api,
         pieces::Api,
         people::Api,
+        instruments::Api,
         images::Api,
         settings::Api,
     )
@@ -33,6 +35,7 @@ enum PrivateApiTags {
     Locations,
     Pieces,
     People,
+    Instruments,
     Images,
     Settings,
 }
