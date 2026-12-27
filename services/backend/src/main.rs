@@ -2,6 +2,7 @@ mod auth;
 mod error;
 mod images;
 mod models;
+mod privacy_notice;
 mod private;
 mod public;
 mod schema;
@@ -117,6 +118,16 @@ async fn main() -> Result<(), std::io::Error> {
         images::ensure_default_concert_image(&mut conn)
             .await
             .expect("failed to create the default concert image");
+    }
+
+    {
+        let mut conn = db_connection_pool
+            .get()
+            .await
+            .expect("failed to get connection for the privacy notice");
+        privacy_notice::publish_privacy_notice(&mut conn)
+            .await
+            .expect("failed to publish the privacy notice");
     }
 
     // If a seed file path is provided, run the seed script.

@@ -134,6 +134,8 @@ Every deploy also dumps both databases to `/opt/services/db-dumps/<service>/` be
 | `/opt/services` | The deployed releases, their secrets and the pre-deploy database snapshots |
 | `/opt/db-backups` | The PostgreSQL dumps from both databases |
 
+Snapshots are kept for 8 months, a retention set in the web UI. The [privacy notice](../../services/backend/documents/privacy.md) states it: change both together.
+
 The Kopia web UI is available at `kopia.tangram-orchestre.fr` to the `Devs` group. Authentik logs them into it with Kopia's own credentials, through the [`authentik-basic-auth`](./traefik/dynamic-conf/authentik-middleware.yaml) middleware.
 
 To explore a backup dump locally, see the [Backup Explorer](../README.md#backup-explorer-backup-explorer) in the deploy README.

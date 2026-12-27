@@ -56,7 +56,7 @@ export default defineNuxtConfig({
     // Imported only by pages and components, so Vite discovers them on the
     // first page load and reloads the page, unless they are pre-bundled.
     optimizeDeps: {
-      include: ["altcha", "ts-pattern", "zod"],
+      include: ["altcha", "marked", "ts-pattern", "zod"],
     },
     vue: {
       template: {

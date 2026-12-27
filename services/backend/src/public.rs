@@ -1,5 +1,5 @@
 use altcha_lib_rs::{Challenge, ChallengeOptions, verify_solution};
-use chrono::{NaiveDate, NaiveTime, Utc};
+use chrono::{DateTime, NaiveDate, NaiveTime, Utc};
 use diesel::{
     ExpressionMethods, NullableExpressionMethods, OptionalExtension, QueryDsl, Queryable,
 };
@@ -21,7 +21,8 @@ use poem_openapi::{
 
 use crate::AppState;
 use crate::error::Result;
-use crate::schema::{concerts, images, locations, rooms, settings};
+use crate::models::DocumentKind;
+use crate::schema::{concerts, documents, images, locations, rooms, settings};
 
 diesel::define_sql_function!(
     /// The first of `a` and `b` that is not null.
@@ -52,6 +53,7 @@ struct ContactForm {
 enum PublicApiTags {
     Contact,
     Concerts,
+    Documents,
 }
 
 /// A concert as shown on the showcase website (without its programme).
@@ -72,6 +74,15 @@ struct PublicConcert {
     /// the default image: served at
     /// `/public/images/{image_id}`.
     image_id: Option<uuid::Uuid>,
+}
+
+/// A version of the privacy notice.
+#[derive(Debug, Object, Queryable)]
+struct PublicPrivacyNotice {
+    version: i32,
+    /// Markdown.
+    body: String,
+    published_at: DateTime<Utc>,
 }
 
 #[derive(ApiResponse)]
@@ -124,6 +135,27 @@ impl PublicApi {
                     ),
                 ))
                 .load::<PublicConcert>(&mut conn)
+                .await?,
+        ))
+    }
+
+    /// Get all versions of the privacy notice, the one in force first
+    #[oai(path = "/privacy_notices", method = "get", tag = PublicApiTags::Documents)]
+    async fn list_privacy_notices(
+        &self,
+        state: Data<&AppState>,
+    ) -> Result<Json<Vec<PublicPrivacyNotice>>> {
+        let mut conn = state.db_connection_pool.get().await.unwrap();
+        Ok(Json(
+            documents::table
+                .filter(documents::kind.eq(DocumentKind::Privacy))
+                .order(documents::version.desc())
+                .select((
+                    documents::version,
+                    documents::body,
+                    documents::published_at.assume_not_null(),
+                ))
+                .load(&mut conn)
                 .await?,
         ))
     }

@@ -100,7 +100,7 @@ We own the texts, so what a member agreed to can't change behind a link. The cha
 - A published document can't be edited or deleted. Any change is a new version, and old versions stay readable.
 - The current document of a kind is its highest published version.
 - The kinds are fixed in the code, along with the answers each one allows (see below).
-- The current privacy notice is public, on a page of the showcase website, so people can read it before giving their email. The charter and photo documents are only visible in the portal.
+- The privacy notice is public, with its past versions, on a page of the showcase website, so people can read it before giving their email. The charter and photo documents are only visible in the portal.
 
 ### `document_answers` (new)
 
